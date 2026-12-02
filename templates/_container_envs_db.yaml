@@ -7,7 +7,7 @@
 {{- else }}
 {{- $apigw_secret_db = nil }}
 {{- end }}
-{{- if $apigw_secret_db.create }}
+{{- if $apigw_secret_db }}{{- /* env from the Secret whether the chart creates it or not (create: false = external Secret of the same name) */}}
 {{- $secret_name := ( include "apigw.postgresSecretName" . ) }}
 - name: APIGW_POSTGRESQL_HOST
   valueFrom:
@@ -39,7 +39,7 @@
 {{- else }}
 {{- $apigw_secret_db_settings = nil }}
 {{- end }}
-{{- if $apigw_secret_db_settings.create }}
+{{- if $apigw_secret_db_settings }}{{- /* env from the Secret whether the chart creates it or not (create: false = external Secret of the same name) */}}
 {{- $secret_name := ( include "apigw.postgresSettingsSecretName" . ) }}
 - name: APIGW_POSTGRESQL_SETTINGS_HOST
   valueFrom:

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Chart 2.3.15 [ApiGW 1.14.3] - 2026.12.01
+### Helm changes
+- appVersion 1.14.3: image on ubi-micro 9.9 (pinned by digest, amd64 + arm64), binary not UPX-packed, runs as USER 1001
+- `task_api_server.api_auth_token` set to `${APIGW_TASK_API_AUTH_TOKEN}`: since ApiGW 1.13 an empty token makes the task host answer 401 to all `/api/*`; pass the env from a Secret via `extraEnv`/`envFrom`
+- commented defaults for the ApiGW 1.13/1.14 config sections `task_api_server.callback_out` and `task_api_server.aiproxy`
+- `envFrom` and `extraEnv` for the app container; database and Redis env also when the Secrets are external (`create: false`) (unreleased 2.3.13/2.3.14)
+
+### Upgrade notes (ApiGW 1.11 -> 1.14)
+- Redis client go-redis -> rueidis (since 1.12.1): connects with RESP3 (`HELLO 3`); Redis >= 6 or Valkey 7.2/8.0. Single node or `redisCluster`, no Sentinel. Reconnects and re-subscribes pub/sub (`channel_load_paths`, `channel_load_apis`) after a Redis/Valkey restart
+- No database migrations since 1.10.1: goose stays at version 20240212010101
+- Valkey subchart default image is `8.0-alpine` (since 2.3.12): pin `valkey-apigw.image.tag` in your values before upgrading if you run 7.2
+
 ## Chart 2.3.12 [ApiGW 1.11.0] - 2026.04.09
 ### Helm changes
 - upgrade go1.26

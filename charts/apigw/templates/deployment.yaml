@@ -137,6 +137,13 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: status.podIP
+            {{- with .Values.global.apigw.apigw_app.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.global.apigw.apigw_app.envFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           {{- include "apigw.apigw_app.resources" . | indent 10 }}
           ports:
             - name: {{ include "apigw.apigw_app.port.callback_server.Name" . }}

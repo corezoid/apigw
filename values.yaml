@@ -65,6 +65,11 @@ global:
       #   requests:
       #     cpu: 200m
       #     memory: 200Mi
+      # Extra env / envFrom of the apigw container. The app replaces ${VAR} in its config with the
+      # environment (and reads files for ${VAR_FILE}), so secret config values can be '${APIGW_AES_KEY}'
+      # etc. and come from an existing Secret instead of literals in this file:
+      # envFrom: [{secretRef: {name: apigw-app-secrets}}]
+      # extraEnv: [{name: APIGW_AES_KEY, valueFrom: {secretKeyRef: {name: apigw-app-secrets, key: aes_key}}}]
       config:
         log_level: 'info'
         sync_api_server:
@@ -130,6 +135,24 @@ global:
         # if set will as Tasks manager too.
         task_api_server:
           listen_port: 8082
+          # Required since ApiGW 1.13: bearer token for /api/* of the task host. Empty = every
+          # /api/* answers 401 (fail-closed). Comes from env, e.g.
+          # extraEnv: [{name: APIGW_TASK_API_AUTH_TOKEN, valueFrom: {secretKeyRef: {name: apigw-app-secrets, key: task_api_auth_token}}}]
+          api_auth_token: '${APIGW_TASK_API_AUTH_TOKEN}'
+          # Optional (ApiGW 1.13+), async callback_url mode of Task Manager; defaults shown:
+          # callback_out:
+          #   workers: 1000
+          #   queue_size: 4000        # overflow -> 429
+          #   job_timeout_sec: 900
+          #   drain_sec: 30           # wait for running jobs on shutdown
+          #   allowed_hosts: []       # empty = any public https host
+          #   signing_secret: '${APIGW_CALLBACK_SIGNING_SECRET}'  # HMAC-SHA256 X-Signature; empty = unsigned
+          # Optional (ApiGW 1.14+), /api/llm/* (AIProxy); without models_url every /api/llm/* is 503:
+          # aiproxy:
+          #   models_url: ''
+          #   request_timeout_sec: 55   # keep below the ingress timeout for /api/llm
+          #   decision_timeout_sec: 15
+          #   max_inflight: 32          # per pod, over -> 429
         health_server:
           listen_host: '0.0.0.0'
           listen_port: 8060
