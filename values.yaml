@@ -72,6 +72,10 @@ global:
           client_id: 'SA_CLIENT_ID'
           # Single-account client secret, check README.md file
           client_secret: 'SA_CLIENT_SECRET'
+          # Required. The key for Simulator tokens: the same value as in Account, Corezoid and Simulator.
+          # Without Simulator set your own random string, 32 bytes or more: openssl rand -hex 32
+          # The chart does not render while it is empty.
+          admin_bearer_token_secret: ''
         api_server:
           listen_host: '0.0.0.0'
           listen_port: 8080

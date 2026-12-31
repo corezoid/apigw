@@ -1,4 +1,10 @@
 {{- $cfg := .Values.global.apigw.apigw_app.config }}
+{{- /* the key has no default: every installation sets its own */}}
+{{- $sa := $cfg.single_account | default dict }}
+{{- $adminKey := $sa.admin_bearer_token_secret | default "" | toString | trim }}
+{{- if or (eq $adminKey "") (eq $adminKey "ADMIN_BEARER_TOKEN_SECRET") }}
+{{- fail "global.apigw.apigw_app.config.single_account.admin_bearer_token_secret is required: set the key of your Account/Simulator, or your own random string of 32 bytes or more (openssl rand -hex 32). See CHANGELOG.md" }}
+{{- end }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
