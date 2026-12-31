@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+### Security
+- Security patch: `single_account.admin_bearer_token_secret` is required
+
+### Upgrade notes
+- Before the upgrade set `global.apigw.apigw_app.config.single_account.admin_bearer_token_secret` in your values. Without it `helm upgrade` stops with an error and changes nothing in the cluster
+- With Simulator use the same key as in Account, Corezoid and Simulator. Without Simulator use your own random string of 32 bytes or more
+
 ## Chart 2.2.4 [ApiGW 1.8.1] - 2024-02-28
 ### Helm changes
 - Applications versions:
